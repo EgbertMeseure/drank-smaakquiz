@@ -3,11 +3,14 @@ if (/(?:^|[?&])shot=full(?:&|$)/.test(location.search)) document.documentElement
 /* Gedeelde quizlogica voor alle drie de stijlen.
    Verwacht: spirits.js (SHOP, PRICE_TIERS, SPIRITS, COCKTAILS) en de HTML van de stijlpagina's. */
 
-function itemName(w) { return t('spirit.' + w.id + '.name'); }
+function itemName(w) { return w.name; }
+/* Korte eigen omschrijving, opgebouwd uit de gegevens van de fles (in elke taal). */
 function itemDesc(w) {
-  const d = t('spirit.' + w.id + '.desc');
-  const tail = t('spirit.replace');
-  return tail ? d + ' ' + tail : d;
+  const taste = (w.taste || []).map(x => t('opt.taste.' + x).toLowerCase()).join(', ');
+  return t('desc.tpl', { style: w.style, area: itemArea(w), taste: taste });
+}
+function abvText(w) {
+  return (w.abv != null ? String(w.abv).replace('.', ',') + '% vol' : '') + (w.size ? ' · ' + w.size : '');
 }
 function itemArea(w) { return w.areaKey ? t(w.areaKey) : w.region; }
 function itemStyle(w) { return w.style || ''; }
@@ -287,8 +290,7 @@ function bottle(w) {
   }
   return `<svg viewBox="0 0 60 200" height="160" aria-hidden="true">
     ${body}
-    <text x="30" y="138" font-size="5.2" text-anchor="middle" fill="#3A2A2A" font-family="Georgia,serif">VOORBEELD</text>
-    <text x="30" y="150" font-size="5" text-anchor="middle" fill="#3A2A2A" font-family="Georgia,serif">${label}</text>
+        <text x="30" y="150" font-size="5" text-anchor="middle" fill="#3A2A2A" font-family="Georgia,serif">${label}</text>
   </svg>`;
 }
 
@@ -340,39 +342,66 @@ function cocktailBlock(c) {
   </div>`;
 }
 
+const PER_TIER = 5;
+
+/* Hoeveel van de gekozen antwoorden een fles haalt (voor de dichtstbijzijnde alternatieven). */
+function relaxedHits(w, s) {
+  let n = 0;
+  if (!s.occ || (w.occ || []).includes(s.occ)) n++;
+  if (!s.serve || s.serve === 'any' || (w.serve || []).includes(s.serve)) n++;
+  const types = s.type.length && !s.type.includes('any') ? s.type : null;
+  if (!types || types.includes(w.type)) n += 2;
+  if (!s.taste.length || s.taste.some(x => (w.taste || []).includes(x))) n++;
+  if (!s.strength || w.strength === s.strength) n++;
+  return n;
+}
+
+/* Per prijscategorie: eerst exacte matches, daarna aangevuld tot 5 met de dichtstbijzijnde alternatieven. */
+function tierPicks(s) {
+  const scored = SPIRITS.map(w => ({ w, s: score(w), exact: hardMatch(w, s) }));
+  return (PRICE_TIERS || []).map(tier => {
+    const inT = scored.filter(x => inTier(x.w, tier));
+    const exact = inT.filter(x => x.exact).sort((a, b) => b.s - a.s);
+    const alts = inT.filter(x => !x.exact)
+      .map(x => Object.assign({}, x, { h: relaxedHits(x.w, s) }))
+      .sort((a, b) => (b.h - a.h) || (b.s - a.s));
+    const top = exact.slice(0, PER_TIER).concat(alts.slice(0, Math.max(0, PER_TIER - exact.length)));
+    return { tier, top, exactCount: exact.length };
+  });
+}
+
 function spiritCard(x, maxInTier, usedCocktails) {
   const pct = Math.max(62, Math.round(98 * x.s / (maxInTier || x.s || 1)));
   const ex = x.w.example ? '<span class="ex">' + t('label.exampleSpirit') + '</span>' : '';
-  const producer = (!x.w.example || (x.w.producer && x.w.producer.toLowerCase() !== 'voorbeelddrank'))
-    ? `<b>${x.w.producer}</b> · ` : '';
+  const producer = x.w.producer ? `<b>${x.w.producer}</b> · ` : '';
+  const badge = x.exact === false
+    ? `<span class="m alt-m">${t('label.alt')}</span>`
+    : `<span class="m">${t('label.match', { pct: pct })}</span>`;
   const ck = cocktailFor(x.w, usedCocktails);
   if (ck && usedCocktails) usedCocktails.add(ck.id);
-  return `<div class="rc">
-    <span class="m">${t('label.match', { pct: pct })}</span>
+  return `<div class="rc${x.exact === false ? ' is-alt' : ''}" data-exact="${x.exact === false ? 0 : 1}" data-id="${x.w.id}">
+    ${badge}
     <div class="pic">${bottle(x.w)}</div>
     <h3>${itemName(x.w)}</h3>
     <div class="pr">${ex}${producer}${itemArea(x.w)} · ${itemStyle(x.w)} · ${t('opt.type.' + x.w.type)}</div>
-    <div class="price">${formatPrice(x.w)}</div>
+    <div class="price">${formatPrice(x.w)} · ${abvText(x.w)}</div>
     <p>${itemDesc(x.w)}</p>
-    <div class="why">${why(x.w)}</div>
+    <div class="why">${x.exact === false ? t('label.altHint') : why(x.w)}</div>
     ${cocktailBlock(ck)}
   </div>`;
 }
 
 function renderResult() {
-  const matched = SPIRITS.filter(w => hardMatch(w, st)).map(w => ({ w, s: score(w) })).sort((a, b) => b.s - a.s);
   const picks = [];
   const usedCocktails = new Set();
-  const html = (PRICE_TIERS || []).map(tier => {
-    const list = matched.filter(x => inTier(x.w, tier));
-    const top = list.slice(0, 2);
+  const html = tierPicks(snapshot()).map(({ tier, top, exactCount }) => {
     top.forEach(x => picks.push(x.w));
-    const max = list[0] ? list[0].s : 1;
+    const max = top.length ? Math.max.apply(null, top.map(x => x.s)) : 1;
     const body = top.length
       ? top.map(x => spiritCard(x, max, usedCocktails)).join('')
       : '<p class="tier-empty">' + t('tier.empty') + '</p>';
-    const more = list.length > 2 ? `<p class="tier-more">${t('tier.more', { n: list.length })}</p>` : '';
-    return `<div class="tier">
+    const more = exactCount > PER_TIER ? `<p class="tier-more">${t('tier.more', { n: exactCount })}</p>` : '';
+    return `<div class="tier" data-tier="${tier.key}">
       <div class="tier-head"><h3>${t('tier.' + tier.key)}</h3><span>${t('tier.example')}</span></div>
       ${body}${more}
     </div>`;

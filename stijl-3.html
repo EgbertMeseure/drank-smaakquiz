@@ -223,6 +223,11 @@ footer .copy{margin-top:8px;font-size:12px;opacity:.9}
 .resp{font-size:12.5px;color:var(--mute);margin-top:18px;letter-spacing:.02em;max-width:42em;line-height:1.45}
 footer .resp{margin-top:8px;font-size:12px}
 
+.note-ex,.adapt-note{max-width:52em;font-size:14px;line-height:1.5;margin:6px 0 14px;opacity:.85}
+.adapt-note{font-style:italic}
+.rc.is-alt .m{background:transparent!important;color:inherit!important;border:1px dashed currentColor}
+.rc.is-alt .why{opacity:.8}
+.real-note{font-size:13px;opacity:.8;margin:-8px 0 18px;max-width:52em}
 </style>
 </head>
 <body data-i18n-title="meta.title.style3">
@@ -252,7 +257,7 @@ footer .resp{margin-top:8px;font-size:12px}
     <div class="wrap intro-inner">
       <p class="kicker" data-i18n="intro.kicker">Smaakquiz</p>
       <h1 data-i18n-html="intro.title">Vind in <em>één minuut</em> de drank die bij je past</h1>
-      <p class="lead" data-i18n="intro.lead">Beantwoord vijf korte vragen over gelegenheid, serveerwijze en smaak. Wij stellen flessen voor in vier prijscategorieën, met cocktailrecepten als je daarvoor kiest. In deze demo zijn dat duidelijk gelabelde voorbeeldflessen, met voorbeeldprijzen.</p>
+      <p class="lead" data-i18n="intro.lead">Beantwoord vijf korte vragen over gelegenheid, serveerwijze en smaak. Je krijgt vijf flessen per prijscategorie, met een cocktailrecept als je daarvoor kiest. Dit zijn echte voorbeeldflessen met indicatieve prijzen; in de echte versie zie je het assortiment van de winkel zelf.</p>
       <button class="btn" id="start" type="button" data-i18n="intro.start">Start de keuzehulp</button>
       <p class="resp" data-i18n="resp.long">Geniet met mate. Alcoholmisbruik schaadt de gezondheid. Verboden onder de 18 jaar.</p>
     </div>
@@ -331,7 +336,9 @@ footer .resp{margin-top:8px;font-size:12px}
       <div class="step" data-s="result">
         <span class="stepn">Jouw selectie</span>
         <h2 data-i18n="q.result.h">Deze flessen passen bij jou</h2>
-        <p class="hint" id="rhint" data-i18n="q.result.hint">Op basis van je antwoorden, verdeeld over vier prijscategorieën. De prijzen en deze categorieën zijn voorbeelden — u past ze aan naar uw assortiment. Koos je voor een cocktail of longdrink, dan staat er een kort recept bij de fles.</p>
+        <p class="hint" id="rhint" data-i18n="q.result.hint">Per prijscategorie vijf flessen: eerst wat precies bij je antwoorden past, daarna de dichtstbijzijnde alternatieven (duidelijk aangeduid). Echte voorbeeldflessen met indicatieve prijzen; in de echte versie staat hier het eigen assortiment van de winkel. Koos je voor een cocktail of longdrink, dan staat er een kort recept bij de fles waar dat past.</p>
+        <p class="adapt-note" data-i18n="note.adapt">Alles is aan te passen: vragen, antwoorden, dranken, prijscategorieën, talen en stijl.</p>
+        <p class="real-note" data-i18n="note.real">Echte voorbeeldflessen met indicatieve prijzen. In de echte versie toont de quiz het eigen assortiment van de winkel.</p>
         <div class="tiers" id="res"></div>
       </div>
       <div class="step" data-s="order">
