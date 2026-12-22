@@ -362,7 +362,9 @@ function tierPicks(s) {
   return (PRICE_TIERS || []).map(tier => {
     const inT = scored.filter(x => inTier(x.w, tier));
     const exact = inT.filter(x => x.exact).sort((a, b) => b.s - a.s);
-    const alts = inT.filter(x => !x.exact)
+    /* Gekozen basisdrank is bindend: alternatieven zijn altijd van een gekozen soort. */
+    const types = s.type.length && !s.type.includes('any') ? s.type : null;
+    const alts = inT.filter(x => !x.exact && (!types || types.includes(x.w.type)))
       .map(x => Object.assign({}, x, { h: relaxedHits(x.w, s) }))
       .sort((a, b) => (b.h - a.h) || (b.s - a.s));
     const top = exact.slice(0, PER_TIER).concat(alts.slice(0, Math.max(0, PER_TIER - exact.length)));

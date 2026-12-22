@@ -10,7 +10,7 @@ De drie stijlen delen dezelfde vragen en hetzelfde voorbeeldassortiment.
 
 ## Eigen assortiment
 
-De demo toont 60 echte flessen als voorbeeld, met indicatieve prijzen. In de echte versie staat hier het eigen assortiment van de winkel. Vervang de flessen in `spirits.js` (de array `SPIRITS`, plus eventueel `COCKTAILS`, `SHOP` en `PRICE_TIERS`). Eén bestand volstaat voor alle stijlen. Prijzen die nog niet bekend zijn, zet u op `€ —`. Pas eventueel ook `PRICE_TIERS` aan voor uw prijscategorieën.
+De demo toont 169 echte flessen als voorbeeld (drankdozijn.nl, aangevuld met drankgigant.nl; prijzen van 22-12-2026), indicatief. Kies je een soort drank, dan tonen alle prijscategorieën enkel flessen van die soort. In de echte versie staat hier het eigen assortiment van de winkel. Vervang de flessen in `spirits.js` (de array `SPIRITS`, plus eventueel `COCKTAILS`, `SHOP` en `PRICE_TIERS`). Eén bestand volstaat voor alle stijlen. Prijzen die nog niet bekend zijn, zet u op `€ —`. Pas eventueel ook `PRICE_TIERS` aan voor uw prijscategorieën.
 
 De interface is beschikbaar in het Nederlands, Frans, Engels, Spaans en Duits (`?lang=`).
 
